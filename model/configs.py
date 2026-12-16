@@ -7,18 +7,23 @@ related to this whole  project. For example  the path for the whole dataset, net
 size configurations, batch sizes and so on. 
 """
 
-# dataset paths for the network
+from pathlib import Path
+
+# Resolves to /Users/macbook/satellite-change-detection
+# (If configs.py is inside a subfolder like model/configs/, add one more .parent)
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT_DIR / "data"
 
 # train dataset
-train_one = "data/train-00000-of-00003.parquet"
-train_two = "data/train-00001-of-00003.parquet"
-train_three = "data/train-00002-of-00003.parquet"
-train_four = "data/train-00003-of-00003.parquet"
-train_five = "data/train-00004-of-00003.parquet"
-train_folder = "data/train"
+train_one = str(DATA_DIR / "train-00000-of-00005.parquet")
+train_two = str(DATA_DIR / "train-00001-of-00005.parquet")
+train_three = str(DATA_DIR / "train-00002-of-00005.parquet")
+train_four = str(DATA_DIR / "train-00003-of-00005.parquet")
+train_five = str(DATA_DIR / "train-00004-of-00005.parquet")
+train_folder = str(DATA_DIR / "train")
 
 # test dataset
-test_one = "data/test-00000-of-00003.parquet"
-test_two = "data/test-00001-of-00003.parquet"
-test_three = "data/test-00002-of-00003.parquet"
-test_folder = "data/test"
+test_one = str(DATA_DIR / "test-00000-of-00003.parquet")
+test_two = str(DATA_DIR / "test-00001-of-00003.parquet")
+test_three = str(DATA_DIR / "test-00002-of-00003.parquet")
+test_folder = str(DATA_DIR / "test")
