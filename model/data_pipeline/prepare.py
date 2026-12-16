@@ -12,6 +12,7 @@ import io
 import numpy as np
 import pyarrow.parquet as pq
 from PIL import Image
+from pathlib import Path
 
 class Prepare:
 
@@ -44,9 +45,13 @@ class Prepare:
         for element in range(length):
 
             # following three variables are going to be the actual images for the dataset
-            before = table["image1"][element].as_py()["bytes"] # the image before changes
-            after = table["image2"][element].as_py()["bytes"] # the image after changes
-            mask = table["mask"][element].as_py()["bytes"] # the label
+            before = Image.open(io.BytesIO(table["image1"][element].as_py()["bytes"])) # the image before changes
+            after = Image.open(io.BytesIO(table["image2"][element].as_py()["bytes"])) # the image after changes
+            mask = Image.open(io.BytesIO(table["mask"][element].as_py()["bytes"])) # the label
+
+            np_mask = np.array(mask)
+            if np_mask.max() == 1:
+                mask = Image.fromarray((np_mask * 255).astype(np.uint8))
 
             if "test" in path:
                 self.name_for_test += 1
@@ -56,20 +61,22 @@ class Prepare:
                     label = self.name_for_test, # the name of the image
                     img_1 = before, # the image before changes
                     img_2 = after, # the image after changes
-                    img_3 = mask # the label
+                    img_3 = mask, # the label
+                    type = False # it is test file
                     )
+            else:
+                self.name_for_train += 1
 
-
-            self.name_for_train += 1
-
-            # send those three images to storage
-            self.__store_data(
-                    destination = destination, # the location that actually image goes
-                    label = self.name_for_test, # the name of the image
-                    img_1 = before, # the image before changes
-                    img_2 = after, # the image after changes
-                    img_3 = mask # the label
-                    )
+                # send those three images to storage
+                self.__store_data(
+                        destination = destination, # the location that actually image goes
+                        label = self.name_for_train, # the name of the image
+                        img_1 = before, # the image before changes
+                        img_2 = after, # the image after changes
+                        img_3 = mask, # the label
+                        type = True # it is train file
+                        )
+                break
 
     def __store_data(
             self, 
@@ -77,9 +84,22 @@ class Prepare:
             label : int, 
             img_1 : Image.Image, 
             img_2 : Image.Image,
-            img_3 : Image.Image
+            img_3 : Image.Image,
+            type : bool
             ) -> None:
-        ...
+
+        name = f"{label}.png"
+        base_dir = Path(destination)
+
+        if type:
+            location = base_dir / "train"
+        else:
+            location = base_dir / "test"
+
+        img_1.save(location / "before" / name)
+        img_2.save(location / "after" / name)
+        img_3.save(location / "labels" / name)
+
 
     def make_dataset(self):
         self.__read_data(self.train_paths[0], get.train_folder)
