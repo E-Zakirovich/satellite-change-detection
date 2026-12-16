@@ -18,7 +18,8 @@ class Prepare:
 
     def __init__(self):
         # new variable for each dataset
-        self.train_paths = [get.train_one,
+        self.train_paths = [
+            get.train_one,
             get.train_two,
             get.train_three,
             get.train_four,
@@ -76,7 +77,6 @@ class Prepare:
                         img_3 = mask, # the label
                         type = True # it is train file
                         )
-                break
 
     def __store_data(
             self, 
@@ -102,13 +102,12 @@ class Prepare:
 
 
     def make_dataset(self):
-        self.__read_data(self.train_paths[0], get.train_folder)
-        # for path in self.train_paths:
-        #     print(path)
-        #     self.__read_data(path = path, destination = get.train_folder)
-        #     print("done \n")
+        for path in self.train_paths:
+            print(path)
+            self.__read_data(path = path, destination = get.train_folder)
+            print("done \n")
 
-        # for path in self.test_paths:
-        #             print(path)
-        #             self.__read_data(path = path, destination = get.test_folder)
-        #             print("done \n")
+        for path in self.test_paths:
+                    print(path)
+                    self.__read_data(path = path, destination = get.test_folder)
+                    print("done \n")
