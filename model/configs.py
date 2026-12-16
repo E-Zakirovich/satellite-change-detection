@@ -20,10 +20,10 @@ train_two = str(DATA_DIR / "train-00001-of-00005.parquet")
 train_three = str(DATA_DIR / "train-00002-of-00005.parquet")
 train_four = str(DATA_DIR / "train-00003-of-00005.parquet")
 train_five = str(DATA_DIR / "train-00004-of-00005.parquet")
-train_folder = str(DATA_DIR / "train")
+train_folder = str(DATA_DIR)
 
 # test dataset
 test_one = str(DATA_DIR / "test-00000-of-00003.parquet")
 test_two = str(DATA_DIR / "test-00001-of-00003.parquet")
 test_three = str(DATA_DIR / "test-00002-of-00003.parquet")
-test_folder = str(DATA_DIR / "test")
+test_folder = str(DATA_DIR)
