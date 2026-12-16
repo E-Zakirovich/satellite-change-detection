@@ -78,35 +78,42 @@ class Prepare:
                         type = True # it is train file
                         )
 
+    # with a help of this method, I can store all images one by one
     def __store_data(
             self, 
-            destination : str, 
-            label : int, 
-            img_1 : Image.Image, 
-            img_2 : Image.Image,
-            img_3 : Image.Image,
-            type : bool
+            destination : str, # destination
+            label : int,  # the label
+            img_1 : Image.Image, # the image before changes
+            img_2 : Image.Image, # the image after changes
+            img_3 : Image.Image, # the label
+            type : bool # it is train file
             ) -> None:
 
-        name = f"{label}.png"
-        base_dir = Path(destination)
+        name = f"{label}.png" # the name of the image
+        base_dir = Path(destination) # base dir
 
+        # choose the type of the folder according to path
         if type:
             location = base_dir / "train"
         else:
             location = base_dir / "test"
 
+        # storing the images
         img_1.save(location / "before" / name)
         img_2.save(location / "after" / name)
         img_3.save(location / "labels" / name)
 
 
+    # main method that helps us to decode all
     def make_dataset(self):
+
+        # for train files
         for path in self.train_paths:
             print(path)
             self.__read_data(path = path, destination = get.train_folder)
             print("done \n")
 
+        # for test files
         for path in self.test_paths:
                     print(path)
                     self.__read_data(path = path, destination = get.test_folder)
