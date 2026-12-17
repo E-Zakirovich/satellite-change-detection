@@ -27,3 +27,9 @@ test_one = str(DATA_DIR / "test-00000-of-00003.parquet")
 test_two = str(DATA_DIR / "test-00001-of-00003.parquet")
 test_three = str(DATA_DIR / "test-00002-of-00003.parquet")
 test_folder = str(DATA_DIR)
+
+# settings for transforms
+angle = 10
+mean = [0.485, 0.456, 0.406]
+std = [0.229, 0.224, 0.225]
+flip_amount = 0.5
