@@ -8,7 +8,10 @@ rotate it acccording to left to right or upside down. Change the color of the
 image.
 """
 
-from torchvision import transforms
+import random
+import torch
+from torchvision import tv_tensors
+from torchvision.transforms import v2
 import configs as get
 
 class Transform:
