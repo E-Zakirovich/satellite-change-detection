@@ -17,7 +17,35 @@ import numpy as np
 
 class Transform:
     def __init__(self):
-        ...
+
+        # swap amount 
+        self.swap_p = get.swap_amount
+
+        # flip operation
+        self.flip = v2.Compose(
+            [
+                v2.RandomHorizontalFlip(p = get.flip_amount), # flip horizontally
+                v2.RandomVerticalFlip(p = get.flip_amount) # flip vertically
+            ]
+        )
+
+        # edit color of the image
+        self.color = v2.ColorJitter(
+            brightness = get.brightness, # edit the level of brightness
+            saturation = get.saturation, # saturation amout
+            contrast = get.contrast # contrast as well
+        )
+
+        # change the tensor data type and normalize the image
+        self.finish = v2.Compose(
+            [
+                v2.ToDtype(torch.float32, scale = True), # changing the tensors data type to float 32
+                v2.Normalize( # normalization part. most improtant part of transformation
+                    std = get.std,
+                    mean = get.mean
+                )
+            ]
+        )
 
     def _to_tensor(self, before, after, label) -> np.ndarray:
         return before, after, label
