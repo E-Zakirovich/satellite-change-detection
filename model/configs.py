@@ -33,3 +33,7 @@ angle = 10
 mean = [0.485, 0.456, 0.406]
 std = [0.229, 0.224, 0.225]
 flip_amount = 0.5
+swap_amount = 0.5
+brightness = 0.1
+contrast = 0.1
+saturation = 0.1
