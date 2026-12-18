@@ -54,6 +54,7 @@ class Transform:
         label = (torch.from_numpy(after) > 0).to(torch.uint8).unsqueeze(0)
         return before, after, label
 
+    # with a help of this method, I can rotate images
     def _rotate(self, before, after, label) -> np.ndarray:
         turns = random.randint(0, 3)
         before = torch.rot90(input = before, k = turns, dims = [1, 2])
@@ -61,11 +62,32 @@ class Transform:
         label = torch.rot90(input = label, k = turns, dims = [1, 2])
         return before, after, label
 
+    # tv_tensors.Image -> normal tensor
     def _plain(self, tensor):
-        ...
+        return tensor.as_subclass(torch.Tensor)
 
+    # augmentation and normalization for train dataset
     def train(self, before, after, label):
-        ...
+        before, after, label = self._to_tensor(before = before, after = after, label = label) # make the tensor first in torch format
+        before, after, label = self._rotate(before, after, label) # rotate images
+
+        # i need to mention that which one is actual data and which one is label
+        before = tv_tensors.Image(before)
+        after = tv_tensors.Image(after)
+        label = tv_tensors.Image(label)
+
+        before, after, label = self._rotate(before, after, label)
+
+        # i wanna swap some images like a, b = b, a
+        if random.random() < self.swap_p:
+            before, after = after, before
+
+        # i wanna touch to the colors as well. 
+        before = self.finish(self.color(before))
+        after = self.finish(self.color(after))
+
+        # better return the result
+        return self._plain(before), self._plain(after), self._plain(label).float()
 
     def evaluate(self, before, after, label):
         ...
