@@ -89,5 +89,11 @@ class Transform:
         # better return the result
         return self._plain(before), self._plain(after), self._plain(label).float()
 
+    # augmentation and normalization codes for val + test data
     def evaluate(self, before, after, label):
-        ...
+        before, after, label = self._to_tensor(before, after, label)
+
+        before = self.finish(tv_tensors.Image(before))
+        after = self.finish(tv_tensors.Image(after))
+
+        return self._plain(before), self._plain(after), label.float()
