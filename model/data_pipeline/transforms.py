@@ -47,7 +47,11 @@ class Transform:
             ]
         )
 
+    # with a help of following method, I can make pytorch tensors from actual images
     def _to_tensor(self, before, after, label) -> np.ndarray:
+        before = torch.from_numpy(before).permute(2, 0, 1)
+        after = torch.from_numpy(after).permute(2, 0, 1)
+        label = (torch.from_numpy(after) > 0).to(torch.uint8).unsqueeze(0)
         return before, after, label
 
     def _rotate(self, before, after, label) -> np.ndarray:
