@@ -55,6 +55,10 @@ class Transform:
         return before, after, label
 
     def _rotate(self, before, after, label) -> np.ndarray:
+        turns = random.randint(0, 3)
+        before = torch.rot90(input = before, k = turns, dims = [1, 2])
+        after = torch.rot90(input = after, k = turns, dims = [1, 2])
+        label = torch.rot90(input = label, k = turns, dims = [1, 2])
         return before, after, label
 
     def _plain(self, tensor):
