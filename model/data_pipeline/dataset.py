@@ -39,7 +39,10 @@ class ChangeDataset(Dataset):
                 return np.array(image.convert(mode))
 
         def _read(self, name): # it will read the actual image with a help of self._open method
-            ...
+            before = self._open("before", name, "RGB") # the image that taken be4
+            after = self._open("after", name, "RGB") # current image
+            label = self._open("labels", name, "L") # the label
+            return before, after, label # return the result
 
         def _load(self, name): # it will load the image with a help of _read,
             ...
