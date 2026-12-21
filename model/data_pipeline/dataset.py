@@ -121,5 +121,18 @@ class DataPipeline:
             generator = generator,
         )
 
+    # load the dataset and then return it to main file
     def load(self):
-        ...
+        train_names, val_names = self._split() # get the name of the test + val data, and split it at the same time
+        test_names = self._list_names(self.test_folder) # get the name of files for test dataset as well
+
+        # get the data with a help of ChangeDataset
+        train_set = ChangeDataset(self.train_folder, train_names, True, get.preload)
+        val_set = ChangeDataset(self.train_folder, val_names, False, False)
+        test_set = ChangeDataset(self.test_folder, test_names, False, False)
+
+        # load the dataset and return it
+        train_loader = self._loader(train_set, get.batch_size, True)
+        val_loader = self._loader(val_set, get.val_batch_size, False)
+        test_loader = self._loader(test_set, get.val_batch_size, False)
+        return train_loader, val_loader, test_loader
