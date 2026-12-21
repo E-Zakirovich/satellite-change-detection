@@ -7,7 +7,7 @@ of parquet library, i will make a decode encoded setilate images.
 """
 
 # load packages
-import configs as get
+from model import configs as get
 import io
 import numpy as np
 import pyarrow.parquet as pq

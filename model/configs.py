@@ -35,3 +35,13 @@ swap_amount = 0.5
 brightness = 0.1
 contrast = 0.1
 saturation = 0.1
+
+seed = 42
+val_size = 0.2
+patch_size = 256
+stride = 128
+empty_keep = 0.3
+batch_size = 16
+val_batch_size = 1
+num_workers = 2        # 0 if Windows gives errors
+preload = False        # True keeps all train images in RAM (about 4 GB)

@@ -14,9 +14,9 @@ import torch
 from PIL import Image
 from torch.utils.data import Dataset, DataLoader
 
-from patching import Patch
-from transforms import Transform
-import configs as get
+from .patching import Patch
+from .transforms import Transform
+from model import configs as get
 
 class ChangeDataset(Dataset):
 
@@ -31,63 +31,63 @@ class ChangeDataset(Dataset):
         # i better store that images inside of cashes, decode the image is slow, thanks cashes, all of them faster
         self.cache = {}
 
-        self.items = self._make_items()
         if preload:
             for name in names:
                 self.cache[name] = self._read(name)
+        self.items = self._make_items()
 
-        def _open(self, kind, name, mode): # it will open the image and converts it into numpy file
-            with Image.open(os.path.join(self.folder, kind, name)) as image:
-                return np.array(image.convert(mode))
+    def _open(self, kind, name, mode): # it will open the image and converts it into numpy file
+        with Image.open(os.path.join(self.folder, kind, name)) as image:
+            return np.array(image.convert(mode))
 
-        def _read(self, name): # it will read the actual image with a help of self._open method
-            before = self._open("before", name, "RGB") # the image that taken be4
-            after = self._open("after", name, "RGB") # current image
-            label = self._open("labels", name, "L") # the label
-            return before, after, label # return the result
+    def _read(self, name): # it will read the actual image with a help of self._open method
+        before = self._open("before", name, "RGB") # the image that taken be4
+        after = self._open("after", name, "RGB") # current image
+        label = self._open("labels", name, "L") # the label
+        return before, after, label # return the result
 
-        def _load(self, name): # it will load the image with a help of _read,
-            if name in self.cache: # if it is inside of cache, it will return the image
-                return self.cache[name]
-            return self._read(name) # read the data
+    def _load(self, name): # it will load the image with a help of _read,
+        if name in self.cache: # if it is inside of cache, it will return the image
+            return self.cache[name]
+        return self._read(name) # read the data
 
-        def _load_label(self, name): # it will read labels of the images (train data)
-            if name in self.cache: # first read the cashe, if the label is inside, it will return it
-                return self.cache[name][2]
-            return self._open("labels", name, "L") # otherwise get the labels 
+    def _load_label(self, name): # it will read labels of the images (train data)
+        if name in self.cache: # first read the cashe, if the label is inside, it will return it
+            return self.cache[name][2]
+        return self._open("labels", name, "L") # otherwise get the labels 
 
-        def _make_items(self): # list of (image name, y, x). One item = one sample
-            if not self.train:
-                return [(name, 0, 0) for name in self.names]    # whole image
+    def _make_items(self): # list of (image name, y, x). One item = one sample
+        if not self.train:
+            return [(name, 0, 0) for name in self.names]    # whole image
 
-            rng = random.Random(get.seed)
-            items = []
-            for name in self.names:
-                label = self._load_label(name)
-                for y, x in self.patch.positions(label.shape[0], label.shape[1]):
-                    has_change = (self.patch.cut(label, y, x) > 0).any()
-                    # keep every patch with change, and only a part of the empty ones
-                    if has_change or rng.random() < get.empty_keep:
-                        items.append((name, y, x))
-            return items
+        rng = random.Random(get.seed)
+        items = []
+        for name in self.names:
+            label = self._load_label(name)
+            for y, x in self.patch.positions(label.shape[0], label.shape[1]):
+                has_change = (self.patch.cut(label, y, x) > 0).any()
+                # keep every patch with change, and only a part of the empty ones
+                if has_change or rng.random() < get.empty_keep:
+                    items.append((name, y, x))
+        return items
 
-        def __len__(self): # total number of data items
-            return len(self.items)
+    def __len__(self): # total number of data items
+        return len(self.items)
 
-        def __getitem__(self, index): # it will return train, val and test data
-            name, y, x = self.items[index]
-            before, after, label = self._load(name)
+    def __getitem__(self, index): # it will return train, val and test data
+        name, y, x = self.items[index]
+        before, after, label = self._load(name)
 
-            if self.train:
-                # the SAME y, x for all three, then augmentation
-                before = self.patch.cut(before, y, x)
-                after = self.patch.cut(after, y, x)
-                label = self.patch.cut(label, y, x)
-                return self.transform.train(before, after, label)
+        if self.train:
+            # the SAME y, x for all three, then augmentation
+            before = self.patch.cut(before, y, x)
+            after = self.patch.cut(after, y, x)
+            label = self.patch.cut(label, y, x)
+            return self.transform.train(before, after, label)
 
-            return self.transform.evaluate(before, after, label)
+        return self.transform.evaluate(before, after, label)
 
-        # change dataset class is finished 
+    # change dataset class is finished
 
 class DataPipeline:
 

@@ -12,7 +12,7 @@ import random
 import torch
 from torchvision import tv_tensors
 from torchvision.transforms import v2
-import configs as get
+from model import configs as get
 import numpy as np
 
 class Transform:
