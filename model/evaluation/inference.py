@@ -15,7 +15,7 @@ import torch
 from model import configs as get
 from model.data_pipeline.patching import Patch
 from model.evaluation.metrics import Metrics
-
+from tqdm import tqdm
 
 # before, after: (1, 3, H, W) normalized tensors. Returns (H, W) numpy probabilities
 @torch.no_grad()
@@ -40,7 +40,7 @@ def predict(model, before, after, device):
 # F1, IoU, precision, recall on a whole loader (batch size 1, whole images)
 def evaluate(model, loader, device, threshold = 0.5, max_images = None):
     metrics = Metrics(threshold)
-    for i, (before, after, label) in enumerate(loader):
+    for i, (before, after, label) in enumerate(tqdm(loader, desc = "val", leave = False)):
         if max_images and i >= max_images:
             break
         probs = predict(model, before, after, device)
@@ -51,7 +51,7 @@ def evaluate(model, loader, device, threshold = 0.5, max_images = None):
 # try several thresholds on ONE pass over the loader, return the best one by F1
 def sweep(model, loader, device, thresholds, max_images = None):
     all_metrics = [Metrics(t) for t in thresholds]
-    for i, (before, after, label) in enumerate(loader):
+    for i, (before, after, label) in enumerate(tqdm(loader, desc = "val", leave = False)):
         if max_images and i >= max_images:
             break
         probs = torch.from_numpy(predict(model, before, after, device))

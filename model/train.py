@@ -17,6 +17,7 @@ from model.model.siamese import SiameseUNet
 from model.model.early_fusion import EarlyFusionUNet
 from model.loss.loss import BCEDiceLoss
 from model.evaluation.inference import evaluate, sweep
+from tqdm import tqdm
 
 
 def get_device():
@@ -38,11 +39,8 @@ def checkpoint_path():
     return os.path.join(get.checkpoint_dir, get.model_name + ".pt")
 
 
-def train_one_epoch(model, loader, loss_fn, optimizer, device):
-    model.train()
-    total = 0.0
-    steps = 0
-    for step, (before, after, label) in enumerate(loader):
+    bar = tqdm(loader, desc = "train", leave = False)
+    for step, (before, after, label) in enumerate(bar):
         if get.debug_steps and step >= get.debug_steps:
             break
         before, after, label = before.to(device), after.to(device), label.to(device)
@@ -56,9 +54,7 @@ def train_one_epoch(model, loader, loss_fn, optimizer, device):
 
         total += loss.item()
         steps += 1
-        if step % 50 == 0:
-            print(f"  step {step}/{len(loader)}  loss {loss.item():.4f}")
-    return total / max(steps, 1)
+        bar.set_postfix(loss = f"{loss.item():.4f}")
 
 
 def train():
