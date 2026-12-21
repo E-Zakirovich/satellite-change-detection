@@ -55,7 +55,19 @@ class ChangeDataset(Dataset):
             return self._open("labels", name, "L") # otherwise get the labels 
 
         def _make_items(self): # list of (image name, y, x). One item = one sample
-            ...
+            if not self.train:
+                return [(name, 0, 0) for name in self.names]    # whole image
+
+            rng = random.Random(get.seed)
+            items = []
+            for name in self.names:
+                label = self._load_label(name)
+                for y, x in self.patch.positions(label.shape[0], label.shape[1]):
+                    has_change = (self.patch.cut(label, y, x) > 0).any()
+                    # keep every patch with change, and only a part of the empty ones
+                    if has_change or rng.random() < get.empty_keep:
+                        items.append((name, y, x))
+            return items
 
         def __len__(self): # total number of data items
             ...
