@@ -101,8 +101,11 @@ class DataPipeline:
         names = [n for n in names if n.endswith(".png")] # and then get only .png images. because i need only images and all images 100% ends with .png. Becuase I decded all images from .parquet
         return sorted(names, key = lambda n: int(n.split(".")[0])) # sort them
 
-    def _split(self): 
-        ...
+    def _split(self):  # split the actual dataset
+        names = self._list_names(self.train_folder) # get the names with a help of _list_names method
+        random.Random(get.seed).shuffle(names) # shuffle the names with manual seed
+        cut = int(len(names) * get.val_size)  # generate split value
+        return names[cut:], names[:cut] # split it directly and return it to the model
 
     def _loader(self):
         ...
