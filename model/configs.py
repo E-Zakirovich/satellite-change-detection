@@ -45,3 +45,20 @@ batch_size = 16
 val_batch_size = 1
 num_workers = 2
 preload = False
+
+# model
+model_name = "siamese"                   # "siamese" or "early_fusion"
+channels = (32, 64, 128, 256, 512)
+
+# training
+epochs = 30
+lr = 1e-3
+weight_decay = 1e-4
+threshold = 0.5
+thresholds = [0.3, 0.4, 0.5, 0.6, 0.7]
+infer_batch = 16
+checkpoint_dir = str(ROOT_DIR / "checkpoints")
+
+# quick tests, None means the full run
+debug_steps = None
+debug_images = None
