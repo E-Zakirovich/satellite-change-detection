@@ -87,6 +87,8 @@ class ChangeDataset(Dataset):
 
             return self.transform.evaluate(before, after, label)
 
+        # change dataset class is finished 
+
 class DataPipeline:
 
     def __init__(self):
