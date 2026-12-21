@@ -9,8 +9,6 @@ size configurations, batch sizes and so on.
 
 from pathlib import Path
 
-# Resolves to /Users/macbook/satellite-change-detection
-# (If configs.py is inside a subfolder like model/configs/, add one more .parent)
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 
