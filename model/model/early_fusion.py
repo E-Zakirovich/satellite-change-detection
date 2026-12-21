@@ -15,6 +15,18 @@ from .blocks import ConvBlock
 class Encoder(nn.Module):
     def __init__(self, channels, in_channels = 3):
         super().__init__()
+        self.stages = nn.ModuleList()      # a plain list would not register the layers
+        previous = in_channels
+        for c in channels:
+            self.stages.append(ConvBlock(previous, c))
+            previous = c
+        self.pool = nn.MaxPool2d(2)
 
     def forward(self, x):
-        ...
+        features = []
+        for i, stage in enumerate(self.stages):
+            if i > 0:
+                x = self.pool(x)           # the first stage works on the full size
+            x = stage(x)
+            features.append(x)
+        return features
