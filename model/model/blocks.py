@@ -60,5 +60,9 @@ class ConvBlock(nn.Module):
 class Fusion(nn.Module):
     def __init__(self, channels):
         super().__init__()
+        self.mix = ConvBlock(channels * 3, channels)
 
     def forward(self, before, after):
+        difference = torch.abs(before - after)    # big where something changed
+        joined = torch.cat([before, after, difference], dim = 1)   # join along the channels
+        return self.mix(joined)
