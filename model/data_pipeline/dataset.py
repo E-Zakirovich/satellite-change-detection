@@ -20,8 +20,19 @@ import configs as get
 
 class ChangeDataset(Dataset):
 
-    def __init__(self):
-        ...
+    def __init__(self, folder, names, train, preload):
+
+        self.folder = folder          # path to the folder
+        self.names = names            # the name of the folders at self.folder
+        self.train = train            # status for train, it will be bool
+        self.patch = Patch(get.patch_size, get.stride) # change the size of the image
+        self.transform = Transform()  # another class is imported here, in order ot change the size of the image without loosing the quality og the image
+
+        # i better store that images inside of cashes, decode the image is slow, thanks cashes, all of them faster
+        self.cache = {}
+        if preload:
+            for name in names:
+                self.cache[name] = self._read(name)
 
 class DataPipeline:
 
