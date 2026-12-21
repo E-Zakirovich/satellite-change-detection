@@ -7,3 +7,21 @@ convolutions, each followed by BatchNorm and ReLU. Fusion takes the before
 features, the after features and their absolute difference, and mixes them
 into one feature map. It does not know anything about the whole model.
 """
+
+# load packages
+import torch
+import torch.nn as nn
+
+class ConvBlock(nn.Module):
+
+    def __init__(self, in_channels, out_channels):
+        super().__init__()
+
+    def forward(self, x):
+        ...
+
+class Fusion(nn.Module):
+    def __init__(self, channels):
+        super().__init__()
+
+    def forward(self, before, after):
