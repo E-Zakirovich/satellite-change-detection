@@ -17,6 +17,43 @@ class ConvBlock(nn.Module):
     def __init__(self, in_channels, out_channels):
         super().__init__()
 
+        # apply nnet 
+        self.block = nn.Sequential(
+            # convolutional layer
+            nn.Conv2d(
+                in_channels,  # input channels
+                out_channels,  # output channels
+                kernel_size = 3,  # the size of the kernel
+                padding = 1,  # padding
+                bias = False # bias
+                ),
+
+            # batch normalization to the data
+            nn.BatchNorm2d(out_channels),
+
+            # activation function
+            nn.ReLU(inplace = True),
+
+            # second convolutional layers
+            nn.Conv2d(
+                out_channels,  # input channels 
+                out_channels,  # output channels 
+                kernel_size = 3,  # the size of the kernel 
+                padding = 1,  # padding 
+                bias = False#  bias
+                ),
+
+            # batch normalization for second layer
+            nn.BatchNorm2d(
+                out_channels
+                ),
+
+            # activation function for second layers
+            nn.ReLU(
+                inplace = True
+                ),
+        )
+
     def forward(self, x):
         ...
 
