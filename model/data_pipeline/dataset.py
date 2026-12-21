@@ -107,8 +107,19 @@ class DataPipeline:
         cut = int(len(names) * get.val_size)  # generate split value
         return names[cut:], names[:cut] # split it directly and return it to the model
 
-    def _loader(self):
-        ...
+    def _loader(self, dataset, batch_size, shuffle):
+        generator = torch.Generator()
+        generator.manual_seed(get.seed)
+        return DataLoader(
+            dataset,
+            batch_size = batch_size,
+            shuffle = shuffle,
+            drop_last = shuffle,
+            num_workers = get.num_workers,
+            pin_memory = torch.cuda.is_available(),
+            persistent_workers = get.num_workers > 0,
+            generator = generator,
+        )
 
     def load(self):
         ...
