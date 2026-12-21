@@ -34,6 +34,27 @@ class ChangeDataset(Dataset):
             for name in names:
                 self.cache[name] = self._read(name)
 
+        def _open(self, kind, name, mode): # it will open the image and converts it into numpy file
+            ...
+
+        def _read(self, name): # it will read the actual image with a help of self._open method
+            ...
+
+        def _load(self, name): # it will load the image with a help of _read,
+            ...
+
+        def _load_label(self, name): # it will read labels of the images (train data)
+            ...
+
+        def _make_items(self): # list of (image name, y, x). One item = one sample
+            ...
+
+        def __len__(self): # total number of data items
+            ...
+
+        def __getitem__(self, index): # it will return train, val and test data
+            ...
+
 class DataPipeline:
 
     def __init__(self):
