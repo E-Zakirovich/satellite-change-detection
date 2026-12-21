@@ -93,11 +93,13 @@ class DataPipeline:
 
     def __init__(self):
 
-        self.train_folder = ...
-        self.validation_folder = ...
+        self.train_folder = os.path.join(get.train_folder, "train")
+        self.test_folder = os.path.join(get.test_folder, "test")
 
-    def _list_names(self, path : str) -> np.ndarray:
-        ...
+    def _list_names(self, path : str) -> np.ndarray: # it will return all names
+        names = os.listdir(os.path.join(path, "labels")) # get the names with a help of listdir folder
+        names = [n for n in names if n.endswith(".png")] # and then get only .png images. because i need only images and all images 100% ends with .png. Becuase I decded all images from .parquet
+        return sorted(names, key = lambda n: int(n.split(".")[0])) # sort them
 
     def _split(self): 
         ...
