@@ -45,7 +45,9 @@ class ChangeDataset(Dataset):
             return before, after, label # return the result
 
         def _load(self, name): # it will load the image with a help of _read,
-            ...
+            if name in self.cache: # if it is inside of cache, it will return the image
+                return self.cache[name]
+            return self._read(name) # read the data
 
         def _load_label(self, name): # it will read labels of the images (train data)
             ...
