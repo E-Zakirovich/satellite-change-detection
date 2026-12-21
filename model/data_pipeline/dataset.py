@@ -30,6 +30,8 @@ class ChangeDataset(Dataset):
 
         # i better store that images inside of cashes, decode the image is slow, thanks cashes, all of them faster
         self.cache = {}
+
+        self.items = self._make_items()
         if preload:
             for name in names:
                 self.cache[name] = self._read(name)
@@ -70,10 +72,20 @@ class ChangeDataset(Dataset):
             return items
 
         def __len__(self): # total number of data items
-            ...
+            return len(self.items)
 
         def __getitem__(self, index): # it will return train, val and test data
-            ...
+            name, y, x = self.items[index]
+            before, after, label = self._load(name)
+
+            if self.train:
+                # the SAME y, x for all three, then augmentation
+                before = self.patch.cut(before, y, x)
+                after = self.patch.cut(after, y, x)
+                label = self.patch.cut(label, y, x)
+                return self.transform.train(before, after, label)
+
+            return self.transform.evaluate(before, after, label)
 
 class DataPipeline:
 
