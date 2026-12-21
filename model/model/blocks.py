@@ -55,7 +55,7 @@ class ConvBlock(nn.Module):
         )
 
     def forward(self, x):
-        ...
+        return self.block(x)
 
 class Fusion(nn.Module):
     def __init__(self, channels):
