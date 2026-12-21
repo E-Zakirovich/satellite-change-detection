@@ -35,7 +35,8 @@ class ChangeDataset(Dataset):
                 self.cache[name] = self._read(name)
 
         def _open(self, kind, name, mode): # it will open the image and converts it into numpy file
-            ...
+            with Image.open(os.path.join(self.folder, kind, name)) as image:
+                return np.array(image.convert(mode))
 
         def _read(self, name): # it will read the actual image with a help of self._open method
             ...
