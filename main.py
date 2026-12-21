@@ -1,18 +1,23 @@
 from model.data_pipeline import DataPipeline
-import model.configs as get
-
-pipe = DataPipeline()
-
-names = pipe._list_names(get.train_folder)
-a, b, c = pipe.load()
 
 
-print("total number of names",len(names))
-print("10 of them")
-print(names[:10])
+def main():
+    pipe = DataPipeline()
+    names = pipe._list_names(pipe.train_folder)
+    print("images in train folder:", len(names), names[:10])
 
-print("\nDATA")
+    train, val, test = pipe.load()
+    print("items:", len(train.dataset), len(val.dataset), len(test.dataset))
 
-print("train: ", a[0][:10])
-print("val", b[0][:10])
-print("test", b[0][:10])
+    before, after, label = next(iter(train))
+    print("train batch:", before.shape, after.shape, label.shape, label.unique())
+
+    before, after, label = next(iter(val))
+    print("val batch:", before.shape, label.shape)
+
+    before, after, label = next(iter(test))
+    print("test batch:", before.shape, label.shape)
+
+
+if __name__ == "__main__":
+    main()

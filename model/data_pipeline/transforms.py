@@ -51,7 +51,7 @@ class Transform:
     def _to_tensor(self, before, after, label) -> np.ndarray:
         before = torch.from_numpy(before).permute(2, 0, 1)
         after = torch.from_numpy(after).permute(2, 0, 1)
-        label = (torch.from_numpy(after) > 0).to(torch.uint8).unsqueeze(0)
+        label = (torch.from_numpy(label) > 0).to(torch.uint8).unsqueeze(0)
         return before, after, label
 
     # with a help of this method, I can rotate images

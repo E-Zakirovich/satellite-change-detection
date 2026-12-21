@@ -43,5 +43,5 @@ stride = 128
 empty_keep = 0.3
 batch_size = 16
 val_batch_size = 1
-num_workers = 2        # 0 if Windows gives errors
-preload = False        # True keeps all train images in RAM (about 4 GB)
+num_workers = 2
+preload = False
