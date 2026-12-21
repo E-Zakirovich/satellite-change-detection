@@ -50,7 +50,9 @@ class ChangeDataset(Dataset):
             return self._read(name) # read the data
 
         def _load_label(self, name): # it will read labels of the images (train data)
-            ...
+            if name in self.cache: # first read the cashe, if the label is inside, it will return it
+                return self.cache[name][2]
+            return self._open("labels", name, "L") # otherwise get the labels 
 
         def _make_items(self): # list of (image name, y, x). One item = one sample
             ...
