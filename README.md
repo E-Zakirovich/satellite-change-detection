@@ -1,153 +1,137 @@
-# Satellite change detection
+# ChangeScope: web app for satellite change detection
 
-Detect what changed between two satellite or aerial photos of the same place.
-The model takes a "before" image and an "after" image and returns a mask that
-marks the changed buildings, pixel by pixel.
+A small web app that shows the Siamese U-Net change detection model in action.
+Upload a **before** and an **after** satellite image of the same place, and the app
+highlights the changed buildings on the after image.
 
-The whole thing is written with plain PyTorch: the network, the loss, the
-metrics and the training loop. No pretrained weights and no segmentation
-libraries. torchvision is used only for the data augmentation.
+- **Frontend:** React + Vite (`frontend/`), a landing page with examples and a demo page.
+- **Backend:** FastAPI (`backend/`), loads the trained checkpoint and returns a change map.
+- **Model:** the Siamese U-Net from `model/`, trained from scratch on LEVIR-CD+.
 
-Possible uses: monitoring construction and infrastructure, tracking urban
-growth, and checking an area after a disaster.
+## How it works
 
-## Task
-
-Binary semantic segmentation (change detection). For every pixel the model
-answers one question: did a building change here, yes or no?
-
-## Dataset
-
-[LEVIR-CD+](https://huggingface.co/datasets/blanchon/LEVIR_CDPlus) (Hugging Face
-copy: `blanchon/LEVIR_CDPlus`).
-
-- 985 pairs of 1024 x 1024 Google Earth images (before, after) with a change mask
-- 637 pairs for training, 348 for testing (the official split is kept)
-- about 99% of the pixels are "no change", so accuracy is useless and the
-  project uses F1 and IoU on the change class
-- the license is listed as "unknown" on the dataset page, so the data is not
-  included in this repository. Check the terms before you redistribute it.
-
-## Approach
-
-**Data pipeline** (`model/data_pipeline/`)
-
-1. `prepare.py` decodes the `.parquet` files into `before/`, `after/` and
-   `labels/` PNG images.
-2. The official train set is split into train and validation **by whole image**
-   (seed 42), before any patching, so overlapping patches can never leak into
-   validation.
-3. `patching.py` cuts 256 x 256 patches with stride 128 (50% overlap) and
-   stitches predictions back with averaging.
-4. `transforms.py` applies the same random rotation and flips to before, after
-   and label, swaps before and after, and adds light color jitter to each photo
-   on its own (training only).
-5. `dataset.py` keeps every patch that contains change and a fraction of the
-   empty ones, to fight the class imbalance.
-
-**Models** (`model/model/`)
-
-- `SiameseUNet`: one shared encoder reads both images, a fusion block joins the
-  features of both images and their absolute difference at every scale, and a
-  decoder with skip connections builds the change map (about 20.3M parameters).
-- `EarlyFusionUNet`: the baseline. Before and after are stacked into 6 channels
-  and go through a normal U-Net (about 7.8M parameters).
-
-**Loss and metrics**
-
-- Loss: BCE + Dice (`model/loss/loss.py`)
-- Metrics: precision, recall, F1 and IoU on the change class only
-  (`model/evaluation/metrics.py`)
-
-**Evaluation** (`model/evaluation/inference.py`)
-
-Full 1024 x 1024 images are predicted with overlapping tiles and stitched. The
-threshold is chosen on the validation set and the test set is scored once.
+1. The user uploads two images in the browser.
+2. The frontend sends them to `POST /predict`.
+3. The backend normalizes the images with the same mean and std as training
+   (read from `model/configs.py`), cuts them into 256 x 256 tiles with stride 128,
+   runs the model, applies `sigmoid`, and stitches the tiles back with averaging.
+4. The backend returns a grayscale PNG. Brightness is the change probability.
+5. The frontend applies the threshold (a slider) and draws the mask in pink on the
+   after image, with a before/after slider, the share of changed area, and the number
+   of change regions.
 
 ## Project structure
 
 ```
 satellite-change-detection/
-├── main.py
-├── README.md
-├── LICENSE
-├── data/                      not in git: parquet files and decoded PNGs
-└── model/
-    ├── configs.py             paths and all settings
-    ├── train.py               training loop, test()
-    ├── data_pipeline/
-    │   ├── prepare.py         parquet -> PNG images
-    │   ├── patching.py        cut patches, stitch predictions
-    │   ├── transforms.py      augmentation and normalization
-    │   └── dataset.py         split, patch list, DataLoaders
-    ├── model/
-    │   ├── blocks.py          ConvBlock, Fusion
-    │   ├── encoder.py
-    │   ├── decoder.py
-    │   ├── siamese.py         SiameseUNet
-    │   └── early_fusion.py    EarlyFusionUNet (baseline)
-    ├── loss/
-    │   └── loss.py            BCE + Dice
-    └── evaluation/
-        ├── metrics.py         precision, recall, F1, IoU
-        └── inference.py       tiled prediction, threshold sweep
+├── backend/
+│   ├── server.py            FastAPI inference server
+│   ├── requirements.txt
+│   ├── Dockerfile
+│   └── README.md
+├── frontend/
+│   ├── src/                 React app (landing page, demo page, viewer)
+│   ├── public/examples/     example images for the landing page
+│   ├── .env.example
+│   └── package.json
+├── model/                   network, data pipeline, training, evaluation
+├── checkpoints/             siamese.pt (not in git)
+└── data/                    dataset (not in git)
 ```
 
-## Setup
+## Run it locally
+
+You need Python 3.10+ and Node.js 20.19+ (or 22.12+). Use two terminals.
+
+**1. Weights.** Put your trained weights at `checkpoints/siamese.pt`
+(the file that `train.py` saves). They are not stored in git.
+
+**2. Backend** (from the repository root):
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install torch torchvision numpy pillow pyarrow
+pip install -r backend/requirements.txt
+python -m uvicorn backend.server:app --port 8000
 ```
 
-torchvision 0.16 or newer is required (the `transforms.v2` API).
+Check it at <http://localhost:8000/health>. It should show `"status": "ok"`.
 
-1. Download the `.parquet` files from the dataset page and put them into `data/`.
-2. Decode them into images with `Prepare` from `model/data_pipeline/prepare.py`.
-   This creates `data/train/` and `data/test/`, each with `before/`, `after/`
-   and `labels/`.
-
-## Usage
-
-Choose the model and the settings in `model/configs.py` (`model_name` is
-`"siamese"` or `"early_fusion"`), then run from the project root:
+To use another checkpoint:
 
 ```bash
-python3 main.py
+CHECKPOINT=/path/to/siamese.pt python -m uvicorn backend.server:app --port 8000
 ```
 
-`train()` trains and saves the checkpoint with the best validation F1 into
-`checkpoints/`. `test()` loads it, picks the best threshold on validation, and
-prints the test scores.
+**3. Frontend** (second terminal):
 
-For a quick check that everything works, set `epochs = 2`, `debug_steps = 5`
-and `debug_images = 3` in `configs.py`.
+```bash
+cd frontend
+npm install
+cp .env.example .env      # then set VITE_API_URL, see below
+npm run dev
+```
 
-## Results
+Open <http://localhost:5173>. The badge at the top right shows **Live model** when the
+backend is connected, and **Demo mode** when `VITE_API_URL` is empty.
 
-To be filled in after training. Test set, threshold chosen on validation.
+## Settings
 
-| Model | Parameters | Precision | Recall | F1 | IoU |
-|---|---|---|---|---|---|
-| Early fusion U-Net | 7.8M | - | - | - | - |
-| Siamese U-Net | 20.3M | - | - | - | - |
+Frontend (`frontend/.env`, restart `npm run dev` after changing it):
 
-Planned ablations: early fusion vs Siamese, BCE only vs BCE + Dice, with and
-without color augmentation.
+| Variable | Meaning | Example |
+|---|---|---|
+| `VITE_API_URL` | Address of the backend `/predict` endpoint. Empty = demo mode with a placeholder predictor. | `http://localhost:8000/predict` |
+| `VITE_DEFAULT_THRESHOLD` | Starting value of the threshold slider. Use the best value from the validation sweep. | `0.5` |
 
-## Status
+Backend (environment variables, all optional):
 
-- [x] Data pipeline
-- [x] Models, loss, metrics, tiled evaluation, training loop
-- [x] Training runs and results
-- [x] Example predictions
-- [x] Web demo (upload two images, get the change mask)
+| Variable | Meaning | Default |
+|---|---|---|
+| `CHECKPOINT` | Path to the `.pt` file | `checkpoints/<model_name>.pt` |
+| `MODEL_NAME` | `siamese` or `early_fusion` | `configs.model_name` |
+| `MAX_SIDE` | Longer side of larger images is shrunk to this | `2048` |
+| `MAX_UPLOAD_MB` | Upload limit per file | `25` |
+| `ALLOWED_ORIGINS` | CORS origins, comma separated | `*` |
+
+## API
+
+`GET /health` returns the model name, device and checkpoint path.
+
+`POST /predict` takes `multipart/form-data` with two image files, `before` and `after`.
+It returns an 8-bit grayscale PNG with the same size as the input. Pixel value divided
+by 255 is the change probability. If the two images have different sizes, the after image
+is resized to the before image. Images smaller than 256 px are padded.
+
+## Deploy
+
+Vercel cannot run PyTorch, so the two parts are hosted separately.
+
+- **Frontend on Vercel.** Import the GitHub repository, set **Root Directory** to
+  `frontend`, add `VITE_API_URL` (the public URL of the backend, ending in `/predict`)
+  and `VITE_DEFAULT_THRESHOLD`, then deploy. Environment variables are read at build
+  time, so redeploy after changing them.
+- **Backend on a Docker host,** for example a Hugging Face Space (Docker, CPU). The image
+  needs `backend/`, `model/` and `checkpoints/siamese.pt`. The weights are about 81 MB,
+  so use git LFS or a release asset, not a normal git commit. Set `ALLOWED_ORIGINS` to
+  the Vercel address.
+
+Free CPU hosting is slow: a full 1024 x 1024 pair is 49 tiles. Allow tens of seconds.
+
+## Limitations
+
+- The model is trained from scratch on LEVIR-CD+ only (637 training pairs). It works best
+  on imagery like that dataset: sharp Google Earth images at about 0.5 m per pixel, with
+  new buildings appearing on open ground.
+- On other regions, other resolutions, or other kinds of change (for example old houses
+  replaced by tall apartment blocks, long shadows), it can miss changes. This is a limit
+  of the training data, not of the app.
+- The example images on the landing page should be pairs from the test split. Do not use
+  training pairs as examples, because they look better than the real performance.
+- The threshold slider changes what counts as "changed". The validation set is the right
+  place to choose a default.
 
 ## Credits
 
-Dataset: LEVIR-CD+ (see the dataset page above for the source and terms).
-
-## License
-
-MIT. See `LICENSE`.
+Dataset: [LEVIR-CD+](https://huggingface.co/datasets/blanchon/LEVIR_CDPlus).
+The license of the dataset is listed as unknown, so the data is not included in this repository.
